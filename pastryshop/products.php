@@ -55,7 +55,8 @@
           <div class="flavor-photo"><img src="images/classic.png" alt="Classic chocolate chip cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Classic &mdash; &#8369;25</h3>
-            <p>A classic cookie with chocolate chips.</p>
+            <p>Our original and everyone's favorite. A soft, chewy cookie with crisp golden edges, loaded with melty chocolate chips in every bite. Simple, comforting, and perfect with a glass of milk.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -63,7 +64,8 @@
           <div class="flavor-photo"><img src="images/cnc.png" alt="Cookies and cream cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Cookies n Cream &mdash; &#8369;28</h3>
-            <p>Crushed cookies in a soft vanilla cookie base.</p>
+            <p>A soft vanilla cookie base mixed with crushed chocolate sandwich cookies and topped with a square of white chocolate. Sweet, creamy, and crunchy all at once.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -71,7 +73,8 @@
           <div class="flavor-photo"><img src="images/doublechoc.png" alt="Double chocolate cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Double Choco &mdash; &#8369;28</h3>
-            <p>Rich chocolate cookie packed with chocolate chunks.</p>
+            <p>For serious chocolate lovers. A deep, rich chocolate cookie packed with big chocolate chunks that stay gooey when warm. Fudgy in the middle and chewy on the edges.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -79,7 +82,8 @@
           <div class="flavor-photo"><img src="images/rockyroad.png" alt="Rocky road cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Rocky Road &mdash; &#8369;30</h3>
-            <p>Chocolate cookie with marshmallows and nuts.</p>
+            <p>A chocolate cookie loaded with soft marshmallows and crunchy nuts, inspired by the classic rocky road treat. Chewy, gooey, and crunchy in every bite.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -87,7 +91,8 @@
           <div class="flavor-photo"><img src="images/smores.png" alt="S'mores cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>S'Mores &mdash; &#8369;33</h3>
-            <p>Gooey marshmallow, melted chocolate, and graham crumbs.</p>
+            <p>Inspired by the campfire favorite. A buttery cookie with gooey marshmallow, melted chocolate, and graham crumbs, topped with a chocolate square. Sweet, toasty, and extra indulgent.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -95,7 +100,8 @@
           <div class="flavor-photo"><img src="images/redvelvet.png" alt="Red velvet cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Red Velvet &mdash; &#8369;35</h3>
-            <p>Soft red velvet cookie with white chocolate chips.</p>
+            <p>A soft, tender red velvet cookie with a hint of cocoa and a rich red color, studded with creamy white chocolate chips. Sweet and slightly tangy, like red velvet cake in cookie form.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 
@@ -103,7 +109,8 @@
           <div class="flavor-photo"><img src="images/biscoff.png" alt="Biscoff cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Biscoff &mdash; &#8369;37</h3>
-            <p>Biscoff spread, white chocolate chips, and a biscoff cookie.</p>
+            <p>Our fan-favorite treat. A soft cookie made with Biscoff spread and white chocolate chips, topped with a whole Biscoff cookie. Caramelized, spiced, and creamy with a satisfying crunch on top.</p>
+            <button type="button" class="flavor-back">&larr; Back to all cookies</button>
           </div>
         </article>
 

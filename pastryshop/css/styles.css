@@ -25,6 +25,7 @@
   --header-height: 84px;
 }
 
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -892,4 +893,84 @@ fieldset legend {
   .container { padding: 0 20px; }
   .info-panel { padding: 30px 26px; }
   .item-row { grid-template-columns: 1fr 90px 100px; }
+}
+.flavor-card { cursor: pointer; }
+.flavor-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.flavor-card .flavor-info p { display: none; }
+
+.flavor-grid.has-open .flavor-card { display: none; }
+.flavor-grid.has-open .flavor-card.is-open {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 24px;
+  grid-column: 1 / -1;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  cursor: zoom-out;
+}
+.flavor-card.is-open .flavor-photo {
+  flex: 0 0 270px;
+  border: 2px solid #000;
+}
+.flavor-card.is-open .flavor-info {
+  flex: 1;
+  padding: 36px 40px;
+  border-radius: 2px;
+}
+.flavor-card.is-open .flavor-info h3 {
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.flavor-card.is-open .flavor-info p {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .flavor-grid.has-open .flavor-card.is-open { flex-direction: column; gap: 14px; }
+  .flavor-card.is-open .flavor-photo { flex: none; width: 70%; max-width: 270px; margin: 0 auto; }
+  .flavor-card.is-open .flavor-info { padding: 22px 20px; }
+  .flavor-card.is-open .flavor-info h3 { font-size: 1.4rem; }
+  .flavor-card.is-open .flavor-info p { font-size: 1.1rem; }
+}
+
+.flavor-back { display: none; }
+.flavor-card.is-open .flavor-back {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 12px 22px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--white);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.flavor-card.is-open .flavor-back:hover { background: var(--white); color: var(--brown-dark); }
+.flavor-card.is-open .flavor-back:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+.flavor-card.is-open .flavor-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.flavor-card.is-open .flavor-info p { max-width: 640px; }
+
+.bake-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+#baked-goods .btn {
+  font-size: 1.25rem;
+  padding: 20px 64px;
+  border-radius: 6px;
 }

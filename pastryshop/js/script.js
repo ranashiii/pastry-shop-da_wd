@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupMobileNav();
   setupOrderForm();
   setupCookiesBoxAutoQty();
+  setupFlavorCards();
 });
 
 function setActiveNavLink() {
@@ -14,6 +15,7 @@ function setActiveNavLink() {
     }
   });
 }
+
 
 function setupMobileNav() {
   const toggle = document.querySelector('.nav-toggle');
@@ -104,4 +106,62 @@ function formatDate(isoDate) {
   const [year, month, day] = isoDate.split('-');
   if (!year) return isoDate;
   return `${month}/${day}/${year}`;
+}
+
+/**
+ * Products page: click a cookie flavor to enlarge it and reveal its
+ * description. Click the enlarged card again (or press Escape) to go back.
+ */
+function setupFlavorCards() {
+  const grid = document.querySelector('.flavor-grid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.flavor-card');
+
+  function open(card) {
+    cards.forEach(c => {
+      c.classList.remove('is-open');
+      c.setAttribute('aria-expanded', 'false');
+    });
+    card.classList.add('is-open');
+    card.setAttribute('aria-expanded', 'true');
+    grid.classList.add('has-open');
+  }
+
+  function close() {
+    const openCard = grid.querySelector('.flavor-card.is-open');
+    grid.classList.remove('has-open');
+    cards.forEach(c => {
+      c.classList.remove('is-open');
+      c.setAttribute('aria-expanded', 'false');
+    });
+    if (openCard) openCard.focus({ preventScroll: true });
+  }
+
+  cards.forEach(card => {
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-expanded', 'false');
+
+    card.addEventListener('click', () => {
+      card.classList.contains('is-open') ? close() : open(card);
+    });
+
+    const backBtn = card.querySelector('.flavor-back');
+    if (backBtn) {
+      backBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        close();
+      });
+    }
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.classList.contains('is-open') ? close() : open(card);
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && grid.classList.contains('has-open')) close();
+  });
 }
