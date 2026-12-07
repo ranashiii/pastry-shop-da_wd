@@ -1,7 +1,15 @@
 <?php
 session_start();
+
+// Kailangang naka-login para mag-order
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php?redirect=order.php");
+    header("Location: login.php?role=customer&redirect=order.php");
+    exit;
+}
+
+// Customer lang ang pwedeng mag-order. Ibabalik si admin sa admin page.
+if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
+    header("Location: admin.php");
     exit;
 }
 ?>

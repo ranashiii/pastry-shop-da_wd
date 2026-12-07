@@ -1,4 +1,11 @@
-<?php session_start(); ?>
+<?php
+session_start();
+
+$role = isset($_GET['role']) ? $_GET['role'] : '';
+if ($role !== 'customer' && $role !== 'admin') {
+    $role = '';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,24 +46,48 @@
 
 <main class="auth-page">
   <div class="auth-card">
+
+  <?php if ($role === ''): ?>
+
+    <!-- STEP 1: Pili-an ng role -->
     <div class="auth-eyebrow">Welcome Back</div>
+    <h1>Hi there!</h1>
+    <p class="auth-subtitle">Who is logging in? Please click your destination.</p>
+
+    <?php if (isset($_GET['redirect'])): ?>
+      <p class="form-status auth-status" style="color: var(--brown-mid); text-align:center;">Please log in to place your order.</p>
+    <?php endif; ?>
+
+    <a href="login.php?role=customer" class="btn btn-solid role-btn">Customer</a>
+    <a href="login.php?role=admin" class="btn role-btn role-btn-admin">Admin (Owner)</a>
+
+    <p class="auth-footer">
+      Don't have an account? <a href="signup.php" style="text-decoration: underline;">Sign up here</a>.
+    </p>
+
+  <?php else: ?>
+
+    <!-- STEP 2: Mismong login form -->
+    <a href="login.php" class="auth-back">&larr; Choose a different role</a>
+
+    <div class="auth-eyebrow">Login as <?php echo $role === 'admin' ? 'Admin' : 'Customer'; ?></div>
     <h1>Login</h1>
     <p class="auth-subtitle">Sign in to your Cindy's Pastry account.</p>
 
-    <?php if (isset($_GET['redirect']) && $_GET['redirect'] === 'order.php' && !isset($_GET['error']) && !isset($_GET['registered'])): ?>
-      <p class="form-status auth-status" style="color: var(--brown-mid);">Please log in to place your order.</p>
-    <?php endif; ?>
-
-    <?php if (isset($_GET['registered'])): ?>
-      <p class="form-status success auth-status">Account created! You may now log in.</p>
-    <?php endif; ?>
-
     <?php if (isset($_GET['error'])): ?>
-      <p class="form-status error auth-status">Incorrect email or password.</p>
+      <p class="form-status error auth-status">
+        <?php
+          if ($_GET['error'] === 'wrongrole') {
+            echo 'This account is not a ' . $role . ' account. Please choose the correct role.';
+          } else {
+            echo 'Incorrect email or password.';
+          }
+        ?>
+      </p>
     <?php endif; ?>
 
     <form method="POST" action="process_login.php">
-      <input type="hidden" name="redirect" value="<?php echo isset($_GET['redirect']) ? htmlspecialchars($_GET['redirect']) : 'order.php'; ?>">
+      <input type="hidden" name="role" value="<?php echo $role; ?>">
 
       <div class="form-group">
         <label for="email">Email</label>
@@ -72,8 +103,11 @@
     </form>
 
     <p class="auth-footer">
-      Don't have an account? <a href="signup.php" style="text-decoration: underline;">Sign up here</a>.
+      Don't have an account? <a href="signup.php?role=<?php echo $role; ?>" style="text-decoration: underline;">Sign up here</a>.
     </p>
+
+  <?php endif; ?>
+
   </div>
 </main>
 
