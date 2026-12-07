@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cindy's Pastry Shop | Sign Up</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -96,6 +96,6 @@
   <div class="container">&copy; 2026 Cindy's Pastry Shop. Baked fresh, ordered simple.</div>
 </footer>
 
-<script src="script.js?v=2"></script>
+<script src="js/script.js?v=2"></script>
 </body>
 </html>

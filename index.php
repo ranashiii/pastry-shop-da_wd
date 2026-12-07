@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cindy's Pastry Shop | Home</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -41,7 +41,7 @@
 <main>
   <section class="hero">
     <div class="hero-image">
-      <img src="cookieshp.png" alt="A box of assorted fresh-baked cookies, including double chocolate, red velvet, and biscoff flavors">
+      <img src="images/cookieshp.png" alt="A box of assorted fresh-baked cookies, including double chocolate, red velvet, and biscoff flavors">
     </div>
 
     <div class="hero-copy">
@@ -59,6 +59,6 @@
   <div class="container">&copy; 2026 Cindy's Pastry Shop. Baked fresh, ordered simple.</div>
 </footer>
 
-<script src="script.js"></script>
+<script src="js/script.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cindy's Pastry Shop | Products</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
       <div class="flavor-grid">
 
         <article class="flavor-card" data-flavor="classic">
-          <div class="flavor-photo"><img src="classic.png" alt="Classic chocolate chip cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/classic.png" alt="Classic chocolate chip cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Classic &mdash; &#8369;25</h3>
             <p>A classic cookie with chocolate chips.</p>
@@ -60,7 +60,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="cookies-cream">
-          <div class="flavor-photo"><img src="cnc.png" alt="Cookies and cream cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/cnc.png" alt="Cookies and cream cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Cookies n Cream &mdash; &#8369;28</h3>
             <p>Crushed cookies in a soft vanilla cookie base.</p>
@@ -68,7 +68,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="double-choco">
-          <div class="flavor-photo"><img src="doublechoc.png" alt="Double chocolate cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/doublechoc.png" alt="Double chocolate cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Double Choco &mdash; &#8369;28</h3>
             <p>Rich chocolate cookie packed with chocolate chunks.</p>
@@ -76,7 +76,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="rocky-road">
-          <div class="flavor-photo"><img src="rockyroad.png" alt="Rocky road cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/rockyroad.png" alt="Rocky road cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Rocky Road &mdash; &#8369;30</h3>
             <p>Chocolate cookie with marshmallows and nuts.</p>
@@ -84,7 +84,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="smores">
-          <div class="flavor-photo"><img src="smores.png" alt="S'mores cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/smores.png" alt="S'mores cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>S'Mores &mdash; &#8369;33</h3>
             <p>Gooey marshmallow, melted chocolate, and graham crumbs.</p>
@@ -92,7 +92,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="red-velvet">
-          <div class="flavor-photo"><img src="redvelvet.png" alt="Red velvet cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/redvelvet.png" alt="Red velvet cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Red Velvet &mdash; &#8369;35</h3>
             <p>Soft red velvet cookie with white chocolate chips.</p>
@@ -100,7 +100,7 @@
         </article>
 
         <article class="flavor-card" data-flavor="biscoff">
-          <div class="flavor-photo"><img src="biscoff.png" alt="Biscoff cookie, three stacked"></div>
+          <div class="flavor-photo"><img src="images/biscoff.png" alt="Biscoff cookie, three stacked"></div>
           <div class="flavor-info">
             <h3>Biscoff &mdash; &#8369;37</h3>
             <p>Biscoff spread, white chocolate chips, and a biscoff cookie.</p>
@@ -158,7 +158,7 @@
 
       <div class="bake-grid">
         <article class="bake-card">
-          <figure><img src="bananacake.png" alt="Banana bread loaf topped with sliced almonds and chocolate chips"></figure>
+          <figure><img src="images/bananacake.png" alt="Banana bread loaf topped with sliced almonds and chocolate chips"></figure>
           <div class="bake-tag">
             <h3>Banana Bread &mdash; &#8369;160</h3>
             <p>Made with ripe bananas for a soft, moist, and flavorful treat, topped with sliced almonds and chocolate chips.</p>
@@ -166,7 +166,7 @@
         </article>
 
         <article class="bake-card">
-          <figure><img src="brownie.png" alt="Chocolate brownie in a foil pan"></figure>
+          <figure><img src="images/brownie.png" alt="Chocolate brownie in a foil pan"></figure>
           <div class="bake-tag">
             <h3>Brownies &mdash; &#8369;26 <small>(per piece)</small></h3>
             <p>Rich, chocolatey, soft and gooey on the inside, with a crust on the outside.</p>
@@ -174,7 +174,7 @@
         </article>
 
         <article class="bake-card">
-          <figure><img src="brownuts.png" alt="Chocolate brownie topped with almonds and chocolate chunks"></figure>
+          <figure><img src="images/brownuts.png" alt="Chocolate brownie topped with almonds and chocolate chunks"></figure>
           <div class="bake-tag">
             <h3>Brownies w/ Nuts &mdash; &#8369;28 <small>(per piece)</small></h3>
             <p>A delicious chocolate brownie with added nuts for extra texture and flavor.</p>
@@ -193,6 +193,6 @@
   <div class="container">&copy; 2026 Cindy's Pastry Shop. Baked fresh, ordered simple.</div>
 </footer>
 
-<script src="script.js"></script>
+<script src="js/script.js"></script>
 </body>
 </html>
