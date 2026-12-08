@@ -42,7 +42,7 @@ if (isset($_POST['btnLogin'])) {
     if ($role === 'admin') {
         header("Location: admin.php");   // admin -> admin page
     } else {
-        header("Location: order.php");   // customer -> order page
+        header("Location: index.php");   // customer -> Home page
     }
     exit;
 }
