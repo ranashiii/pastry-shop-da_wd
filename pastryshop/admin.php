@@ -1,5 +1,7 @@
 <?php
 session_start();
+require __DIR__ . '/db.php';
+
 date_default_timezone_set('Asia/Manila');
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -7,78 +9,106 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-if (!isset($_SESSION['orders']) || !is_array($_SESSION['orders'])) {
-    $_SESSION['orders'] = [
-        [
-            'id'         => 'ORD-1001',
-            'name'       => 'Juan Dela Cruz',
-            'phone'      => '0917 123 4567',
-            'ordered_at' => '2026-12-07 09:15:00',
-            'date'       => '2026-12-10',
-            'time'       => '10:00',
-            'cookies'    => 'Biscoff, Red Velvet (Box of 4)',
-            'brownies'   => '',
-            'banana'     => '',
-            'status'     => 'Pending'
-        ],
-        [
-            'id'         => 'ORD-1002',
-            'name'       => 'Maria Santos',
-            'phone'      => '0918 765 4321',
-            'ordered_at' => '2026-12-07 13:42:00',
-            'date'       => '2026-12-11',
-            'time'       => '14:30',
-            'cookies'    => '',
-            'brownies'   => 'Brownies w/ Nuts x 6',
-            'banana'     => '1',
-            'status'     => 'Preparing'
-        ],
-        [
-            'id'         => 'ORD-1003',
-            'name'       => 'Ana Reyes',
-            'phone'      => '0999 222 3333',
-            'ordered_at' => '2026-12-07 20:05:00',
-            'date'       => '2026-12-12',
-            'time'       => '09:00',
-            'cookies'    => 'Classic x 10',
-            'brownies'   => 'Brownies x 4',
-            'banana'     => '2',
-            'status'     => 'Completed'
-        ]
-    ];
-}
+$allowedStatuses = [
+    'pending' => 'Pending',
+    'preparing' => 'Preparing',
+    'ready_for_pickup' => 'Ready for Pickup',
+    'completed' => 'Completed',
+    'cancelled' => 'Cancelled'
+];
 
-$allowedStatuses = ['Pending', 'Preparing', 'Ready for Pickup', 'Completed', 'Cancelled'];
 $feedback = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action  = $_POST['action'] ?? '';
     $orderId = $_POST['order_id'] ?? '';
 
-    if ($action === 'update_status' && $orderId !== '') {
-        $newStatus = $_POST['status'] ?? 'Pending';
-        if (in_array($newStatus, $allowedStatuses, true)) {
-            foreach ($_SESSION['orders'] as &$order) {
-                if (($order['id'] ?? '') === $orderId) {
-                    $order['status'] = $newStatus;
-                    $feedback = "Order {$orderId} status updated to {$newStatus}.";
-                    break;
-                }
+    try {
+        if ($action === 'update_status' && $orderId !== '') {
+            $newStatus = $_POST['status'] ?? 'pending';
+
+            if (isset($allowedStatuses[$newStatus])) {
+                $stmt = $pdo->prepare("
+                    UPDATE tblorders
+                    SET status = ?
+                    WHERE orderid = ?
+                ");
+                $stmt->execute([$newStatus, $orderId]);
+
+                $feedback = "Order {$orderId} status updated to {$allowedStatuses[$newStatus]}.";
             }
-            unset($order);
+
+        } elseif ($action === 'delete_order' && $orderId !== '') {
+            $stmt = $pdo->prepare("
+                DELETE FROM tblorders
+                WHERE orderid = ?
+            ");
+            $stmt->execute([$orderId]);
+
+            $feedback = "Order {$orderId} removed.";
         }
-    } elseif ($action === 'delete_order' && $orderId !== '') {
-        foreach ($_SESSION['orders'] as $index => $order) {
-            if (($order['id'] ?? '') === $orderId) {
-                array_splice($_SESSION['orders'], $index, 1);
-                $feedback = "Order {$orderId} removed.";
-                break;
-            }
-        }
+
+    } catch (PDOException $e) {
+        $feedback = "Database error: " . $e->getMessage();
     }
 }
 
-$orders = $_SESSION['orders'];
+// Get orders from Supabase.
+try {
+    $stmt = $pdo->query("
+        SELECT *
+        FROM tblorders
+        ORDER BY ordered_at DESC, orderid DESC
+    ");
+
+    $databaseOrders = $stmt->fetchAll();
+
+} catch (PDOException $e) {
+    $databaseOrders = [];
+    $feedback = "Database error: " . $e->getMessage();
+}
+
+$orders = [];
+
+foreach ($databaseOrders as $o) {
+
+    $cookiesSummary = '';
+    if (!empty($o['cookies_type'])) {
+        $cookiesSummary = $o['cookies_type'];
+
+        if ((int) $o['cookies_box'] > 0) {
+            $cookiesSummary .= " (Box of " . $o['cookies_box'] . ")";
+        } elseif ((int) $o['cookies_qty'] > 0) {
+            $cookiesSummary .= " x " . $o['cookies_qty'];
+        }
+    }
+
+    $browniesSummary = '';
+    if (!empty($o['brownies_type'])) {
+        $browniesSummary = $o['brownies_type'];
+
+        if ((int) $o['brownies_qty'] > 0) {
+            $browniesSummary .= " x " . $o['brownies_qty'];
+        }
+    }
+
+    $statusValue = $o['status'] ?? 'pending';
+
+    $orders[] = [
+        'id'         => $o['orderid'],
+        'name'       => trim($o['first_name'] . ' ' . $o['last_name']),
+        'phone'      => $o['phone'],
+        'ordered_at' => $o['ordered_at'],
+        'date'       => $o['pickup_date'],
+        'time'       => $o['pickup_time'],
+        'cookies'    => $cookiesSummary,
+        'brownies'   => $browniesSummary,
+        'banana'     => (int) $o['banana_cake_qty'] > 0 ? (string) $o['banana_cake_qty'] : '',
+        'status'     => $allowedStatuses[$statusValue] ?? ucfirst($statusValue),
+        'status_value' => $statusValue
+    ];
+}
+
 $filterStatus = $_GET['status'] ?? 'All';
 $searchQuery  = trim($_GET['q'] ?? '');
 
@@ -87,31 +117,41 @@ $preparingCount = 0;
 $completedCount = 0;
 
 foreach ($orders as $o) {
-    $st = $o['status'] ?? 'Pending';
-    if ($st === 'Pending') $pendingCount++;
-    elseif ($st === 'Preparing' || $st === 'Ready for Pickup') $preparingCount++;
-    elseif ($st === 'Completed') $completedCount++;
+    $st = $o['status_value'];
+
+    if ($st === 'pending') {
+        $pendingCount++;
+    } elseif ($st === 'preparing' || $st === 'ready_for_pickup') {
+        $preparingCount++;
+    } elseif ($st === 'completed') {
+        $completedCount++;
+    }
 }
 
 $filteredOrders = array_values(array_filter($orders, function ($o) use ($filterStatus, $searchQuery) {
-    if ($filterStatus !== 'All' && ($o['status'] ?? 'Pending') !== $filterStatus) {
+
+    if ($filterStatus !== 'All' && $o['status_value'] !== $filterStatus) {
         return false;
     }
+
     if ($searchQuery !== '') {
         $haystack = strtolower(
-            ($o['id'] ?? '') . ' ' .
-            ($o['name'] ?? '') . ' ' .
-            ($o['phone'] ?? '') . ' ' .
-            ($o['cookies'] ?? '') . ' ' .
-            ($o['brownies'] ?? '')
+            $o['id'] . ' ' .
+            $o['name'] . ' ' .
+            $o['phone'] . ' ' .
+            $o['cookies'] . ' ' .
+            $o['brownies']
         );
+
         if (strpos($haystack, strtolower($searchQuery)) === false) {
             return false;
         }
     }
+
     return true;
 }));
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -182,10 +222,10 @@ $filteredOrders = array_values(array_filter($orders, function ($o) use ($filterS
 
     <div class="admin-controls">
       <div class="status-tabs">
-        <?php foreach (array_merge(['All'], $allowedStatuses) as $st): ?>
-          <a href="admin.php?status=<?php echo urlencode($st); ?>&q=<?php echo urlencode($searchQuery); ?>"
-             class="status-tab <?php echo $filterStatus === $st ? 'active' : ''; ?>">
-            <?php echo htmlspecialchars($st); ?>
+        <?php foreach (array_merge(['All' => 'All'], $allowedStatuses) as $value => $label): ?>
+          <a href="admin.php?status=<?php echo urlencode($value); ?>&q=<?php echo urlencode($searchQuery); ?>"
+             class="status-tab <?php echo $filterStatus === $value ? 'active' : ''; ?>">
+            <?php echo htmlspecialchars($label); ?>
           </a>
         <?php endforeach; ?>
       </div>
@@ -222,33 +262,34 @@ $filteredOrders = array_values(array_filter($orders, function ($o) use ($filterS
           <?php else: ?>
             <?php foreach ($filteredOrders as $i => $o): ?>
             <tr>
-              <td><?php echo $i + 1; ?></td>
+              <td><?php echo htmlspecialchars((string) $o['id']); ?></td>
               <td><?php echo htmlspecialchars($o['name']); ?></td>
               <td><?php echo htmlspecialchars($o['phone']); ?></td>
-              <td><?php echo htmlspecialchars(date('M j, Y g:i A', strtotime($o['ordered_at']))); ?></td>
+              <td><?php echo htmlspecialchars($o['ordered_at'] ? date('M j, Y g:i A', strtotime($o['ordered_at'])) : '—'); ?></td>
               <td><?php echo htmlspecialchars($o['date']); ?></td>
-              <td><?php echo htmlspecialchars($o['time']); ?></td>
-              <td><?php echo ($o['cookies'] ?? '')  !== '' ? htmlspecialchars($o['cookies'])  : '&mdash;'; ?></td>
-              <td><?php echo ($o['brownies'] ?? '') !== '' ? htmlspecialchars($o['brownies']) : '&mdash;'; ?></td>
-              <td><?php echo ($o['banana'] ?? '')   !== '' ? htmlspecialchars($o['banana'])   : '&mdash;'; ?></td>
-              <td><span class="status-badge"><?php echo htmlspecialchars($o['status'] ?? 'Pending'); ?></span></td>
+              <td><?php echo htmlspecialchars(substr((string) $o['time'], 0, 5)); ?></td>
+              <td><?php echo $o['cookies'] !== '' ? htmlspecialchars($o['cookies']) : '&mdash;'; ?></td>
+              <td><?php echo $o['brownies'] !== '' ? htmlspecialchars($o['brownies']) : '&mdash;'; ?></td>
+              <td><?php echo $o['banana'] !== '' ? htmlspecialchars($o['banana']) : '&mdash;'; ?></td>
+              <td><span class="status-badge"><?php echo htmlspecialchars($o['status']); ?></span></td>
               <td>
                 <div class="action-row">
                   <form method="POST" class="action-row">
                     <input type="hidden" name="action" value="update_status">
-                    <input type="hidden" name="order_id" value="<?php echo htmlspecialchars($o['id']); ?>">
+                    <input type="hidden" name="order_id" value="<?php echo htmlspecialchars((string) $o['id']); ?>">
                     <select name="status">
-                      <?php foreach ($allowedStatuses as $opt): ?>
-                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo (($o['status'] ?? 'Pending') === $opt) ? 'selected' : ''; ?>>
-                          <?php echo htmlspecialchars($opt); ?>
+                      <?php foreach ($allowedStatuses as $value => $label): ?>
+                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo ($o['status_value'] === $value) ? 'selected' : ''; ?>>
+                          <?php echo htmlspecialchars($label); ?>
                         </option>
                       <?php endforeach; ?>
                     </select>
                     <button type="submit" class="btn-action">Save</button>
                   </form>
+
                   <form method="POST" onsubmit="return confirm('Delete this order?');">
                     <input type="hidden" name="action" value="delete_order">
-                    <input type="hidden" name="order_id" value="<?php echo htmlspecialchars($o['id']); ?>">
+                    <input type="hidden" name="order_id" value="<?php echo htmlspecialchars((string) $o['id']); ?>">
                     <button type="submit" class="btn-delete">Delete</button>
                   </form>
                 </div>

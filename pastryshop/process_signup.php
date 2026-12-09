@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+require __DIR__ . '/db.php';
+
 // Code na alam lang ng owner. Palitan mo kung gusto mo.
 define('ADMIN_CODE', 'admin1234');
 
@@ -25,25 +27,31 @@ if (isset($_POST['btnSignup'])) {
         exit;
     }
 
-    if (!isset($_SESSION['accounts'])) {
-        $_SESSION['accounts'] = [];
-    }
-
+    // database na ang chine-check kung existing ang account.
     $key = strtolower($email);
 
-    if (isset($_SESSION['accounts'][$key])) {
-        header("Location: signup.php?role=$role&error=emailtaken");
-        exit;
-    }
+    $check = $pdo->prepare("SELECT userid FROM tblaccount WHERE LOWER(accountname) = LOWER(?)");
+    $check->execute([$key]);
 
-    // Walang database: sa session muna naka-save ang account (pang-demo).
-    $_SESSION['accounts'][$key] = [
-        'first_name' => $firstName,
-        'last_name'  => $lastName,
-        'email'      => $email,
-        'password'   => password_hash($password, PASSWORD_DEFAULT),
-        'role'       => $role,
-    ];
+    if ($check->fetch()) {
+         header("Location: signup.php?role=$role&error=emailtaken");
+        exit;
+}
+
+    // Dito na talaga nase-save ang account sa Supabase tblaccount.
+    $databaseRole = ($role === 'admin') ? 'admin' : 'user';
+
+    $stmt = $pdo->prepare("
+         INSERT INTO tblaccount (accountname, userpassword, usercategory)
+         VALUES (?, ?, ?)
+         RETURNING userid
+    ");
+
+    $stmt->execute([
+         $email,
+         password_hash($password, PASSWORD_DEFAULT),
+         $databaseRole
+    ]);
 
     // Auto-login pagkatapos mag-sign up
     $_SESSION['user_id']    = 1;

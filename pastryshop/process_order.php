@@ -1,5 +1,8 @@
 <?php
 session_start();
+
+require __DIR__ . '/db.php';
+
 date_default_timezone_set('Asia/Manila');
 
 $success = false;
@@ -44,6 +47,47 @@ if (isset($_POST['btnSubmit'])) {
     }
 
     $bananaSummary = $bananaQty > 0 ? (string) $bananaQty : '';
+
+    try {
+        // Save the order to Supabase.
+        $stmt = $pdo->prepare("
+            INSERT INTO tblorders (
+                first_name,
+                last_name,
+                phone,
+                pickup_date,
+                pickup_time,
+                cookies_type,
+                cookies_qty,
+                cookies_box,
+                brownies_type,
+                brownies_qty,
+                banana_cake_qty
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING orderid
+        ");
+
+        $stmt->execute([
+            $firstName,
+            $lastName,
+            $phone,
+            $pickupDate,
+            $pickupTime,
+            $cookiesType,
+            $cookiesQty,
+            (int) ($cookiesBox !== '' ? $cookiesBox : 0),
+            $browniesType,
+            $browniesQty,
+            $bananaQty
+        ]);
+
+        $savedOrderId = $stmt->fetchColumn();
+
+    } catch (PDOException $e) {
+        echo "Database error: " . htmlspecialchars($e->getMessage());
+        exit;
+    }
 
     if (!isset($_SESSION['orders']) || !is_array($_SESSION['orders'])) {
         $_SESSION['orders'] = [

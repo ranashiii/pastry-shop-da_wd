@@ -1,41 +1,47 @@
 <?php
 session_start();
 
+require __DIR__ . '/db.php';
+
 if (isset($_POST['btnLogin'])) {
 
     $role     = (isset($_POST['role']) && $_POST['role'] === 'admin') ? 'admin' : 'customer';
     $email    = trim($_POST['email']);
     $password = $_POST['password'];
 
-    $key      = strtolower($email);
-    $accounts = isset($_SESSION['accounts']) ? $_SESSION['accounts'] : [];
+    $key = strtolower($email);
 
-    if (isset($accounts[$key])) {
+    // Kunin ang account mula sa database.
+    $stmt = $pdo->prepare("SELECT * FROM tblaccount WHERE LOWER(accountname) = LOWER(?)");
+    $stmt->execute([$key]);
+
+    $acct = $stmt->fetch();
+
+    if ($acct) {
         // Registered account
-        $acct = $accounts[$key];
 
-        if (!password_verify($password, $acct['password'])) {
+        if (!password_verify($password, $acct['userpassword'])) {
             header("Location: login.php?role=$role&error=1");
             exit;
         }
 
-        // Tama ang password pero iba ang role (hal. customer account pero Admin ang pinili)
-        if ($acct['role'] !== $role) {
+        // Tama ang password pero iba ang role.
+        $databaseRole = ($role === 'admin') ? 'admin' : 'user';
+
+        if ($acct['usercategory'] !== $databaseRole) {
             header("Location: login.php?role=$role&error=wrongrole");
             exit;
         }
 
-        $name = $acct['first_name'];
-    } else {
-        // Hindi pa naka-sign up: bawal sa admin, customer lang ang pwede (pang-demo)
-        if ($role === 'admin') {
-            header("Location: login.php?role=$role&error=1");
-            exit;
-        }
         $name = ucfirst(explode('@', $email)[0]);
+
+    } else {
+        // Hindi pa naka-sign up.
+        header("Location: login.php?role=$role&error=1");
+        exit;
     }
 
-    $_SESSION['user_id']    = 1;
+    $_SESSION['user_id']    = $acct['userid'];
     $_SESSION['first_name'] = $name;
     $_SESSION['role']       = $role;
 
