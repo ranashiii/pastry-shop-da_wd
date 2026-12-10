@@ -115,6 +115,7 @@ $searchQuery  = trim($_GET['q'] ?? '');
 $pendingCount   = 0;
 $preparingCount = 0;
 $completedCount = 0;
+$cancelledCount = 0;
 
 foreach ($orders as $o) {
     $st = $o['status_value'];
@@ -125,6 +126,8 @@ foreach ($orders as $o) {
         $preparingCount++;
     } elseif ($st === 'completed') {
         $completedCount++;
+    } elseif ($st === 'cancelled') {
+        $cancelledCount++;
     }
 }
 
@@ -218,6 +221,7 @@ $filteredOrders = array_values(array_filter($orders, function ($o) use ($filterS
       <div class="admin-stat"><strong><?php echo $pendingCount; ?></strong> Pending</div>
       <div class="admin-stat"><strong><?php echo $preparingCount; ?></strong> In Progress</div>
       <div class="admin-stat"><strong><?php echo $completedCount; ?></strong> Completed</div>
+      <div class="admin-stat"><strong><?php echo $cancelledCount; ?></strong> Cancelled</div>
     </div>
 
     <div class="admin-controls">
