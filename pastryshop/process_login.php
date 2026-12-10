@@ -6,8 +6,8 @@ require __DIR__ . '/db.php';
 if (isset($_POST['btnLogin'])) {
 
     $role     = (isset($_POST['role']) && $_POST['role'] === 'admin') ? 'admin' : 'customer';
-    $email    = trim($_POST['email']);
-    $password = $_POST['password'];
+    $email    = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
     $key = strtolower($email);
 
@@ -33,7 +33,10 @@ if (isset($_POST['btnLogin'])) {
             exit;
         }
 
-        $name = ucfirst(explode('@', $email)[0]);
+        // Gamitin ang first_name kung meron sa database
+        $name = !empty($acct['first_name'])
+            ? trim($acct['first_name'])
+            : ucfirst(explode('@', $email)[0]);
 
     } else {
         // Hindi pa naka-sign up.

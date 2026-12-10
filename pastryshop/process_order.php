@@ -49,9 +49,12 @@ if (isset($_POST['btnSubmit'])) {
     $bananaSummary = $bananaQty > 0 ? (string) $bananaQty : '';
 
     try {
+        $userId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+
         // Save the order to Supabase.
         $stmt = $pdo->prepare("
             INSERT INTO tblorders (
+                userid,
                 first_name,
                 last_name,
                 phone,
@@ -64,11 +67,12 @@ if (isset($_POST['btnSubmit'])) {
                 brownies_qty,
                 banana_cake_qty
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING orderid
         ");
 
         $stmt->execute([
+            $userId,
             $firstName,
             $lastName,
             $phone,
@@ -169,6 +173,11 @@ if (isset($_POST['btnSubmit'])) {
         <li class="nav-account">
           <?php if (isset($_SESSION['user_id'])): ?>
             <span class="header-account-name">Welcome, <?php echo htmlspecialchars($_SESSION['first_name']); ?></span>
+            <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+              <a href="admin.php" class="header-account-link">Admin Orders</a>
+            <?php else: ?>
+              <a href="my_orders.php" class="header-account-link">My Orders</a>
+            <?php endif; ?>
             <a href="logout.php" class="header-account-link">Logout</a>
           <?php else: ?>
             <a href="login.php" class="header-account-link">Login</a>

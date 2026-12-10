@@ -42,19 +42,22 @@ if (isset($_POST['btnSignup'])) {
     $databaseRole = ($role === 'admin') ? 'admin' : 'user';
 
     $stmt = $pdo->prepare("
-         INSERT INTO tblaccount (accountname, userpassword, usercategory)
-         VALUES (?, ?, ?)
+         INSERT INTO tblaccount (accountname, userpassword, usercategory, first_name, last_name)
+         VALUES (?, ?, ?, ?, ?)
          RETURNING userid
     ");
 
     $stmt->execute([
          $email,
          password_hash($password, PASSWORD_DEFAULT),
-         $databaseRole
+         $databaseRole,
+         $firstName,
+         $lastName
     ]);
 
-    // Auto-login pagkatapos mag-sign up
-    $_SESSION['user_id']    = 1;
+    $newUserId = $stmt->fetchColumn();
+
+    $_SESSION['user_id']    = $newUserId;
     $_SESSION['first_name'] = $firstName;
     $_SESSION['role']       = $role;
 
