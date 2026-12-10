@@ -1,19 +1,23 @@
+
 <?php
-$c = require __DIR__ . '/config.php';
+
+$host = getenv('DB_HOST');
+$port = getenv('DB_PORT') ?: '5432';
+$db   = getenv('DB_NAME') ?: 'postgres';
+$user = getenv('DB_USER');
+$pass = getenv('DB_PASSWORD');
 
 try {
     $pdo = new PDO(
-        "pgsql:host={$c['host']};port={$c['port']};dbname={$c['db']};sslmode=require",
-        $c['user'],
-        $c['pass'],
+        "pgsql:host=$host;port=$port;dbname=$db;sslmode=require",
+        $user,
+        $pass,
         [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]
     );
 } catch (PDOException $e) {
-    //error_log($e->getMessage());    
-    echo $e->getMessage();  // temporary, remove after fixing
-
+    error_log($e->getMessage());
     exit('Database connection failed.');
 }
