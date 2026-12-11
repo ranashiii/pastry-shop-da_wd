@@ -1,141 +1,157 @@
-# Pastry Shop Web Application
+# Cindy’s Pastry Shop
 
-A PHP and MySQL-based web application designed to showcase pastry products and facilitate online customer ordering and administrative management.
+A PHP web application for a small pastry business. Customers can browse cookies, brownies and banana bread, then place and track pickup orders. Administrators manage incoming orders.
 
-**Project Status:** In Development
+**Live site:** https://pastry-shop-da-wd.onrender.com/
 
-**Project Name:** To Be Finalized
+Joint final group project for **COMP 016 – Web Development** and **COMP 018 – Database Administration**, BSIT 3-1, PUP Biñan Campus (1st Semester, AY 2026–2027).
 
----
+## Features
 
-## About the Project
+### Visitors
+- Home, Products, About and Contact pages
+- Product catalog with prices, box options and interactive cookie flavor cards
+- Responsive layout for desktop and mobile
 
-This project aims to develop a functional pastry shop website where customers can browse available products and place orders, while administrators can manage products, customer records, and orders.
+### Customers
+- Registration, login and logout
+- Pickup order form (cookies, brownies, banana bread)
+- Order history with status tracking
+- Cancellation of orders that are still pending
 
-The system is being developed as a joint group project for:
+### Administrators
+- Role-restricted order dashboard
+- Order summary counts
+- Search and status filtering
+- Order status updates (Pending, Preparing, Ready for Pickup, Completed, Cancelled)
+- Order deletion
 
-- **COMP 016 – Web Development**
-- **COMP 018 – Database Administration**
+Online payment is not included.
 
-The website will demonstrate the integration of PHP, MySQL, and database administration concepts in a functional web application.
+## Tech Stack
 
-## Objectives
-
-- Develop a functional and user-friendly pastry shop website.
-- Implement customer registration and authentication.
-- Provide product browsing and online ordering functionalities.
-- Develop an administrative interface for managing website records.
-- Design and implement a properly structured MySQL database.
-- Apply database administration concepts and practices.
-- Deploy the website and database online.
-
-## Planned Features
-
-### Customer Side
-- Product catalog and browsing.
-- Customer registration and login.
-- Online order submission.
-- Order information and status.
-
-### Admin Side
-- Admin authentication.
-- Admin dashboard.
-- Product management (CRUD).
-- Order management (CRUD).
-- Customer record management.
-
-### Database Administration
-- Database design and normalization.
-- Entity Relationship Diagram (ERD).
-- Data Dictionary.
-- Stored Procedures.
-- Views.
-- Triggers.
-- Exception Handling.
-
-*Features are subject to refinement during development.*
-
-## Technologies
-
-| Technology | Purpose |
+| Layer | Technology |
 |---|---|
-| PHP | Server-side development |
-| MySQL | Database management |
-| HTML5 | Website structure |
-| CSS3 | Website styling |
-| JavaScript | Interactive functionality |
-| Bootstrap (Optional) | Responsive UI |
-| XAMPP | Local development environment |
-| Visual Studio Code | Code editor |
-| Git & GitHub | Version control and collaboration |
+| Backend | PHP 8.3 with PDO |
+| Database | PostgreSQL, hosted on Supabase |
+| Frontend | HTML5, CSS3, JavaScript |
+| Deployment | Docker on Render |
 
-## Project Setup
+## Project Structure
 
-### Prerequisites
-- XAMPP
-- Visual Studio Code
-- Git
+```
+pastryshop/
+├── index.php, products.php, about.php, contact.php   # Public pages
+├── signup.php, process_signup.php                    # Registration
+├── login.php, process_login.php, logout.php          # Authentication
+├── order.php, process_order.php, my_orders.php       # Customer ordering
+├── admin.php                                         # Admin dashboard
+├── db.php                                            # Database connection
+├── css/  js/  images/
+└── Dockerfile
+```
 
-### Installation
+## Database
 
-1. Clone this repository.
-2. Place the project folder inside the XAMPP `htdocs` directory.
-3. Start Apache and MySQL through XAMPP.
-4. Create the project database using phpMyAdmin.
-5. Import the provided SQL database files once available.
-6. Configure your local database connection.
-7. Open the project through your local browser.
+PostgreSQL 17 on Supabase, `public` schema.
 
-The complete database setup instructions will be updated as development progresses.
+| Table | Purpose |
+|---|---|
+| `tblaccount` | Customer and administrator accounts, with bcrypt password hashes |
+| `tblorders` | Pickup orders: contact details, items, schedule and status |
 
-## Development Workflow
+- **Relationship:** one account can have many orders (`tblorders.userid` → `tblaccount.userid`). Deleting an account keeps its orders and sets `userid` to `NULL`.
+- **Enum types:** `user_category` (`admin`, `user`) and `order_status` (`pending`, `preparing`, `ready_for_pickup`, `completed`, `cancelled`).
+- **Row Level Security** is enabled on both tables. The application connects from the server with a database role.
 
-The project uses GitHub for collaborative development.
+The SQL files are not stored in this repository. They are in the group’s Google Drive submission folder.
 
-- `main` – Stable and integrated version.
-- Feature branches – Used for individual development tasks.
-- Pull Requests – Used for reviewing and integrating changes.
+| File | Contents |
+|---|---|
+| `cindys_pastry_schema.sql` | Structure only: types, tables, keys and constraints |
+| `cindys_pastry_demo_seed.sql` | Optional demo accounts and sample orders |
 
-Members are expected to commit and push their contributions regularly.
+## Setup
 
-## Project Documentation
+### Option A: Use the live site
 
-The following documentation will be maintained:
+Open https://pastry-shop-da-wd.onrender.com/. No installation is needed. The first visit may take a little longer while the server starts.
 
-- Entity Relationship Diagram (ERD)
-- Data Dictionary
-- Database SQL scripts
-- System documentation
-- Screenshots and deployment details
+### Option B: Run it locally
 
-## Deployment
+**1. Clone the repository**
+```bash
+git clone https://github.com/ranashiii/pastry-shop-da_wd.git
+cd pastry-shop-da_wd
+```
 
-**Website URL:** To Be Added
+**2. Prepare the database**
 
-**Database Hosting:** To Be Finalized
+Create a new Supabase project (or another PostgreSQL database that accepts SSL connections). In its SQL editor, run `cindys_pastry_schema.sql`, then optionally `cindys_pastry_demo_seed.sql`.
 
-## Contributors
+> Do not run the demo seed on the live database.
 
-Group 7 – BSIT 3-1
+**3. Collect the connection settings**
 
-Project Manager
-Arciaga, Rana Shamel S.
+| Variable | Description | Default |
+|---|---|---|
+| `DB_HOST` | Database host | none |
+| `DB_PORT` | Database port | `5432` |
+| `DB_NAME` | Database name | `postgres` |
+| `DB_USER` | Database user | none |
+| `DB_PASSWORD` | Database password | none |
 
-Lead Developer
-Sochaco, John Brix B.
+Never commit real credentials.
 
-Front-End Team
-Bartolome, Marla Ayezha M.
-Garganta, Eunice D.
+**4. Run the application using either method**
 
-Back-End Team
-Aguilar, Red Louies M.
-Santa Rosa, Paul Justin M.
+#### Method 1: PHP (including XAMPP)
 
-Database Engineering Team
-Mallonga, Krystal Kaye M.
-Bas, Chico-sci R.
+Requires PHP 8.3 with the `pdo_pgsql` extension. In XAMPP, remove the `;` before `extension=pdo_pgsql` in `php.ini`.
+
+Windows (PowerShell):
+```powershell
+$env:DB_HOST="your-host"
+$env:DB_USER="your-user"
+$env:DB_PASSWORD="your-password"
+php -S localhost:8000 -t pastryshop
+```
+
+macOS or Linux:
+```bash
+export DB_HOST="your-host" DB_USER="your-user" DB_PASSWORD="your-password"
+php -S localhost:8000 -t pastryshop
+```
+
+Open http://localhost:8000. If `php` is not recognized on Windows, use `C:\xampp\php\php.exe`.
+
+#### Method 2: Docker
+
+Create a `.env` file in the repository root (ignored by Git), without quotation marks:
+```
+DB_HOST=your-host
+DB_USER=your-user
+DB_PASSWORD=your-password
+```
+
+Then build and run:
+```bash
+docker build -t cindys-pastry ./pastryshop
+docker run --env-file .env -p 10000:10000 cindys-pastry
+```
+
+Open http://localhost:10000.
+
+## Team — Group 7
+
+| Role | Members |
+|---|---|
+| Project Manager | Arciaga, Rana Shamel S. |
+| Lead Developer | Sochaco, John Brix B. |
+| Front-End | Bartolome, Marla Ayezha M.; Garganta, Eunice D. |
+| Back-End | Aguilar, Red Louies M.; Santa Rosa, Paul Justin M. |
+| Database Engineering | Bas, Chico-sci R.; Mallonga, Krystal Kaye M. |
 
 ---
 
-*This project is developed for academic purposes as part of the Web Development and Database Administration courses.*
+*Developed for academic purposes.*
