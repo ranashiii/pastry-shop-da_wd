@@ -61,10 +61,6 @@ if ($role !== 'customer' && $role !== 'admin') {
     <a href="login.php?role=customer" class="btn btn-solid role-btn">Customer</a>
     <a href="login.php?role=admin" class="btn role-btn role-btn-admin">Admin (Owner)</a>
 
-    <p class="auth-footer">
-      Don't have an account? <a href="signup.php" style="text-decoration: underline;">Sign up here</a>.
-    </p>
-
   <?php else: ?>
 
     <!-- STEP 2: Mismong login form -->
@@ -102,9 +98,11 @@ if ($role !== 'customer' && $role !== 'admin') {
       <button type="submit" name="btnLogin" class="btn btn-solid">Login</button>
     </form>
 
+    <?php if ($role === 'customer'): ?>
     <p class="auth-footer">
-      Don't have an account? <a href="signup.php?role=<?php echo $role; ?>" style="text-decoration: underline;">Sign up here</a>.
+      Don't have an account? <a href="signup.php" style="text-decoration: underline;">Sign up here</a>.
     </p>
+    <?php endif; ?>
 
   <?php endif; ?>
 
