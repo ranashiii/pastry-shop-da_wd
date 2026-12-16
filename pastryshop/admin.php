@@ -28,12 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newStatus = $_POST['status'] ?? 'pending';
 
             if (isset($allowedStatuses[$newStatus])) {
-                $stmt = $pdo->prepare("
-                    UPDATE tblorders
-                    SET status = ?
-                    WHERE orderid = ?
-                ");
-                $stmt->execute([$newStatus, $orderId]);
+                $stmt = $pdo->prepare("CALL sp_update_order_status(?, ?)");
+                $stmt->execute([$orderId, $newStatus]);
 
                 $feedback = "Order {$orderId} status updated to {$allowedStatuses[$newStatus]}.";
             }
@@ -49,15 +45,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
     } catch (PDOException $e) {
-        $feedback = "Database error: " . $e->getMessage();
+        error_log('Admin update failed: ' . $e->getMessage());
+        $feedback = "Could not update the order. Please try again.";
     }
 }
 
-// Get orders from Supabase.
+// Get orders from Supabase view.
 try {
     $stmt = $pdo->query("
         SELECT *
-        FROM tblorders
+        FROM vw_order_details
         ORDER BY ordered_at DESC, orderid DESC
     ");
 
@@ -65,7 +62,8 @@ try {
 
 } catch (PDOException $e) {
     $databaseOrders = [];
-    $feedback = "Database error: " . $e->getMessage();
+    error_log('Admin fetch failed: ' . $e->getMessage());
+    $feedback = "Could not load orders. Please try again.";
 }
 
 $orders = [];
@@ -95,16 +93,16 @@ foreach ($databaseOrders as $o) {
     $statusValue = $o['status'] ?? 'pending';
 
     $orders[] = [
-        'id'         => $o['orderid'],
-        'name'       => trim($o['first_name'] . ' ' . $o['last_name']),
-        'phone'      => $o['phone'],
-        'ordered_at' => $o['ordered_at'],
-        'date'       => $o['pickup_date'],
-        'time'       => $o['pickup_time'],
-        'cookies'    => $cookiesSummary,
-        'brownies'   => $browniesSummary,
-        'banana'     => (int) $o['banana_cake_qty'] > 0 ? (string) $o['banana_cake_qty'] : '',
-        'status'     => $allowedStatuses[$statusValue] ?? ucfirst($statusValue),
+        'id'           => $o['orderid'],
+        'name'         => $o['customer_name'],
+        'phone'        => $o['phone'],
+        'ordered_at'   => $o['ordered_at'],
+        'date'         => $o['pickup_date'],
+        'time'         => $o['pickup_time'],
+        'cookies'      => $cookiesSummary,
+        'brownies'     => $browniesSummary,
+        'banana'       => (int) $o['banana_cake_qty'] > 0 ? (string) $o['banana_cake_qty'] : '',
+        'status'       => $allowedStatuses[$statusValue] ?? ucfirst($statusValue),
         'status_value' => $statusValue
     ];
 }
@@ -154,7 +152,6 @@ $filteredOrders = array_values(array_filter($orders, function ($o) use ($filterS
     return true;
 }));
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>

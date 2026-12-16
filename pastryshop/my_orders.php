@@ -26,20 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cance
 
     if ($orderId > 0) {
         try {
-            $stmt = $pdo->prepare("
-                UPDATE tblorders
-                SET status = 'cancelled'
-                WHERE orderid = ? AND userid = ? AND status = 'pending'
-            ");
+            $stmt = $pdo->prepare("CALL sp_cancel_order(?, ?)");
             $stmt->execute([$orderId, $userId]);
-
-            if ($stmt->rowCount() > 0) {
-                $feedback = "Order #{$orderId} has been cancelled.";
-            } else {
-                $errorMsg = "Order #{$orderId} can no longer be cancelled (it may already be preparing or completed).";
-            }
+            $feedback = "Order #{$orderId} has been cancelled.";
         } catch (PDOException $e) {
-            $errorMsg = "Database error: " . $e->getMessage();
+            if ($e->getCode() === 'PS001') {
+                $errorMsg = "Order #{$orderId} can no longer be cancelled (it may already be preparing or completed).";
+            } else {
+                error_log('Cancel failed: ' . $e->getMessage());
+                $errorMsg = "Something went wrong. Please try again.";
+            }
         }
     }
 }
@@ -64,7 +60,8 @@ try {
     $myOrders = $stmt->fetchAll();
 } catch (PDOException $e) {
     $myOrders = [];
-    $errorMsg = "Database error: " . $e->getMessage();
+    error_log('My orders fetch failed: ' . $e->getMessage());
+    $errorMsg = "Could not load your orders. Please try again.";
 }
 ?>
 <!DOCTYPE html>

@@ -34,26 +34,28 @@ if (isset($_POST['btnSignup'])) {
     $check->execute([$key]);
 
     if ($check->fetch()) {
-         header("Location: signup.php?role=$role&error=emailtaken");
+        header("Location: signup.php?role=$role&error=emailtaken");
         exit;
-}
+    }
 
     // Dito na talaga nase-save ang account sa Supabase tblaccount.
     $databaseRole = ($role === 'admin') ? 'admin' : 'user';
 
     $stmt = $pdo->prepare("
-         INSERT INTO tblaccount (accountname, userpassword, usercategory, first_name, last_name)
-         VALUES (?, ?, ?, ?, ?)
-         RETURNING userid
+        INSERT INTO tblaccount (accountname, userpassword, usercategory, first_name, last_name)
+        VALUES (?, ?, ?, ?, ?)
+        RETURNING userid
     ");
 
-    $stmt->execute([
-         $email,
-         password_hash($password, PASSWORD_DEFAULT),
-         $databaseRole,
-         $firstName,
-         $lastName
-    ]);
+    try {
+        $stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $databaseRole, $firstName, $lastName]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23505') {   // email na ginamit na
+            header("Location: signup.php?role=$role&error=emailtaken");
+            exit;
+        }
+        throw $e;
+    }
 
     $newUserId = $stmt->fetchColumn();
 
@@ -71,4 +73,3 @@ if (isset($_POST['btnSignup'])) {
 
 header("Location: signup.php");
 exit;
-?>

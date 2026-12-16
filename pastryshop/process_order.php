@@ -26,28 +26,6 @@ if (isset($_POST['btnSubmit'])) {
 
     $bananaQty    = (int) ($_POST['bananaQty'] ?? 0);
 
-    $cookiesSummary = '';
-    if ($cookiesType !== '' || $cookiesQty > 0 || $cookiesBox !== '') {
-        $parts = [];
-        if ($cookiesType !== '') {
-            $parts[] = $cookiesType;
-        }
-        if ($cookiesBox !== '') {
-            $parts[] = "(Box of {$cookiesBox})";
-        } elseif ($cookiesQty > 0) {
-            $parts[] = "x {$cookiesQty}";
-        }
-        $cookiesSummary = implode(' ', $parts);
-    }
-
-    $browniesSummary = '';
-    if ($browniesType !== '' || $browniesQty > 0) {
-        $label = $browniesType !== '' ? $browniesType : 'Brownies';
-        $browniesSummary = $browniesQty > 0 ? "{$label} x {$browniesQty}" : $label;
-    }
-
-    $bananaSummary = $bananaQty > 0 ? (string) $bananaQty : '';
-
     try {
         $userId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
 
@@ -87,70 +65,14 @@ if (isset($_POST['btnSubmit'])) {
         ]);
 
         $savedOrderId = $stmt->fetchColumn();
+        $success = true;
 
     } catch (PDOException $e) {
-        echo "Database error: " . htmlspecialchars($e->getMessage());
-        exit;
+        error_log('Order save failed: ' . $e->getMessage());
+        $errorMessage = "We couldn't save your order. Please try again.";
     }
-
-    if (!isset($_SESSION['orders']) || !is_array($_SESSION['orders'])) {
-        $_SESSION['orders'] = [
-            [
-                'id'         => 'ORD-1001',
-                'name'       => 'Juan Dela Cruz',
-                'phone'      => '0917 123 4567',
-                'ordered_at' => '2026-12-07 09:15:00',
-                'date'       => '2026-12-10',
-                'time'       => '10:00',
-                'cookies'    => 'Biscoff, Red Velvet (Box of 4)',
-                'brownies'   => '',
-                'banana'     => '',
-                'status'     => 'Pending'
-            ],
-            [
-                'id'         => 'ORD-1002',
-                'name'       => 'Maria Santos',
-                'phone'      => '0918 765 4321',
-                'ordered_at' => '2026-12-07 13:42:00',
-                'date'       => '2026-12-11',
-                'time'       => '14:30',
-                'cookies'    => '',
-                'brownies'   => 'Brownies w/ Nuts x 6',
-                'banana'     => '1',
-                'status'     => 'Preparing'
-            ],
-            [
-                'id'         => 'ORD-1003',
-                'name'       => 'Ana Reyes',
-                'phone'      => '0999 222 3333',
-                'ordered_at' => '2026-12-07 20:05:00',
-                'date'       => '2026-12-12',
-                'time'       => '09:00',
-                'cookies'    => 'Classic x 10',
-                'brownies'   => 'Brownies x 4',
-                'banana'     => '2',
-                'status'     => 'Completed'
-            ]
-        ];
-    }
-
-    $_SESSION['orders'][] = [
-        'id'         => 'ORD-' . rand(1004, 9999),
-        'name'       => trim($firstName . ' ' . $lastName),
-        'phone'      => $phone,
-        'ordered_at' => date('Y-m-d H:i:s'),
-        'date'       => $pickupDate,
-        'time'       => $pickupTime,
-        'cookies'    => $cookiesSummary,
-        'brownies'   => $browniesSummary,
-        'banana'     => $bananaSummary,
-        'status'     => 'Pending'
-    ];
-
-    $success = true;
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>

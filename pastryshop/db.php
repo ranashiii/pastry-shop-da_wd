@@ -1,4 +1,9 @@
 <?php
+set_exception_handler(function (Throwable $e) {
+    error_log('Uncaught exception: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Something went wrong. Please try again later.');
+});
 
 $host = getenv('DB_HOST');
 $port = getenv('DB_PORT') ?: '5432';
